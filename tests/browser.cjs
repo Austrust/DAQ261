@@ -64,6 +64,23 @@ async function screen(browser, width) {
   assert.match(await page.innerText('#axisF'), /AIN3/);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#freqCSV')]);
   assert.match(fs.readFileSync(await download.path(), 'utf8'), /^channel,Hz,peak_V\r\nAIN3,/);
+  // A user record should replace the demo, reset the trace and survive a round trip.
+  const user = DAQ.unpack(fixture);
+  user.r.boot = '0123456789abcdef';
+  user.r.meta.run_id = 'round-trip';
+  const packed = Buffer.from(DAQ.pack(user));
+  await page.setInputFiles('#file', {
+    name: 'round-trip.daq',
+    mimeType: 'application/octet-stream',
+    buffer: packed,
+  });
+  await page.waitForFunction(() => document.querySelector('#source').textContent === 'round-trip.daq');
+  assert.equal(await page.inputValue('#zoom'), '1');
+  assert.match(await page.innerText('#axisF'), /AIN0/);
+  const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#archive')]);
+  assert.deepEqual(fs.readFileSync(await saved.path()), packed);
+  const [raw] = await Promise.all([page.waitForEvent('download'), page.click('#csv')]);
+  assert.equal(fs.readFileSync(await raw.path(), 'utf8').trim().split(/\r?\n/).length, 6449);
   const bad = Buffer.from(fixture);
   bad[bad.length - 1] ^= 1;
   await page.setInputFiles('#file', {

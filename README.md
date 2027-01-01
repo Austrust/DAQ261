@@ -1,16 +1,16 @@
 # DAQ261
 
-[![CI](https://github.com/Austrust/DAQ261/actions/workflows/ci.yml/badge.svg)](https://github.com/Austrust/DAQ261/actions/workflows/ci.yml) · [简体中文](README.zh-CN.md) · [Downloads](https://github.com/Austrust/DAQ261/releases) · [Wiring](docs/hardware.md) · [CLI](docs/cli.md)
+[![CI](https://github.com/Austrust/DAQ261/actions/workflows/ci.yml/badge.svg)](https://github.com/Austrust/DAQ261/actions/workflows/ci.yml) · [简体中文](README.zh-CN.md) · **[Try the demo](https://austrust.github.io/DAQ261/)** · [Downloads](https://github.com/Austrust/DAQ261/releases) · [Wiring](docs/hardware.md) · [CLI](docs/cli.md)
 
 **Record low-voltage signals with an ESP32-S3 and an ADS1220. Keep the raw code and a timestamp for every conversion.** Inspect the waveform, timing gaps and spectrum later in a single HTML file, even with the board unplugged.
 
 The four inputs share one ADC. On the example bench run at the 2,000 SPS setting, each input delivered **322.25 samples/s**. AIN3 followed AIN0 by **2.315 ms** within a typical scan. That delay alone corresponds to about 42° at 50 Hz. DAQ261 preserves the timing so you can see it and account for it.
 
-![DAQ261 replaying four voltage traces and displaying measured rates, gaps and AC RMS](docs/viewer.png)
+[![DAQ261 replaying four voltage traces and displaying measured rates, gaps and AC RMS](docs/viewer.png)](https://austrust.github.io/DAQ261/)
 
 ## Try it without hardware
 
-Download **analysis.html** from [Releases](https://github.com/Austrust/DAQ261/releases) and open it in a browser. Or open [host/analysis.html](host/analysis.html) from a local copy. Everything runs on your computer, including the built-in five-second example.
+[Open the five-second example](https://austrust.github.io/DAQ261/). GitHub Pages serves the viewer once. The browser analyzes files locally without uploading them. For offline use, download [analysis.html](https://github.com/Austrust/DAQ261/releases/download/v3.0.0-rc.1/analysis.html) and open it directly, or open [host/analysis.html](host/analysis.html) from a local copy.
 
 1. Toggle channel cards to isolate a trace. Point at the waveform to compare the nearest samples and their timestamps.
 2. Choose **Spectrum**. AIN0 has candidate peaks around 50 and 100 Hz. Their physical source is unknown. The initial 16× zoom affects the waveform. The spectrum uses the full record until you select another interval.
@@ -44,7 +44,7 @@ node host/daq.cjs csv examples/bench-4ch.daq > readings.csv
 
    Uploading replaces the firmware and writes the [partition table](partitions.csv). Export previous recordings first. Use a spare compatible board for initial tests. The [environment](platformio.ini) selects DIO flash and native USB CDC.
 3. **Check USB first.** Open a serial terminal at 115200 baud with LF line endings. Send `config` then `status`. Look for `window_ready=true`, `state=READY` and `free_points=600000`. The first boot leaves Wi-Fi off. After following the safe cell test in the wiring guide, send `sample {"channels":["AIN0"],"sps":20}`.
-4. **Save a run.** On Linux close the serial terminal and use the [CLI](docs/cli.md) below. For a browser-based recorder, open [host/setup.html](host/setup.html) locally in desktop Chrome or Edge, then follow [USB setup](docs/setup.md). Use an isolated network. The board serves plain HTTP.
+4. **Save a run.** On Linux close the serial terminal and use the [CLI](docs/cli.md) below. To use the web interface, download [setup.html](https://github.com/Austrust/DAQ261/releases/download/v3.0.0-rc.1/setup.html), open it locally in desktop Chrome or Edge and follow [USB setup](docs/setup.md). Use an isolated network. The board serves plain HTTP.
 
    ```sh
    export DAQ_URL=usb DAQ_PORT=/dev/ttyACM0

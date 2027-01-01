@@ -25,10 +25,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - name: Verify checked-in pages, links and sample
+      - name: Verify pages, links, sample and release checksums
         run: |
-          node tools/build.cjs --check
-          node tests/distribution.cjs
+          node tools/release.cjs
+          (cd dist/v* && sha256sum --check SHA256SUMS)
           node tools/timing.cjs
           bash -n tools/serial.sh
           bash -n tools/web.sh

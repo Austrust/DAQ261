@@ -43,6 +43,8 @@ done
 
 The [CI workflow](.github/workflows/ci.yml) documents the build environment. No hardware is attached to CI. Use [the wiring guide](docs/hardware.md) for electrical checks and test changes to the ADC path on real hardware when possible. State which tests you ran and what remains unverified.
 
+To reproduce the standalone downloads or update the public demo, follow the [release checklist](docs/releasing.md).
+
 ## Submit a change
 
 - Keep a pull request focused. Explain the impact on existing records, connections and measurements. Add a failing example for bug fixes, using generated signals when possible.

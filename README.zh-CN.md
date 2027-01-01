@@ -1,16 +1,16 @@
 # DAQ261 电压采集与离线频谱分析
 
-[English](README.md) · [下载预发布版](https://github.com/Austrust/DAQ261/releases) · [模块接线图](docs/wiring.svg) · [自动测试](https://github.com/Austrust/DAQ261/actions/workflows/ci.yml)
+[English](README.md) · **[在线体验](https://austrust.github.io/DAQ261/)** · [下载预发布版](https://github.com/Austrust/DAQ261/releases) · [模块接线图](docs/wiring.svg) · [自动测试](https://github.com/Austrust/DAQ261/actions/workflows/ci.yml)
 
 用 ESP32-S3 和 ADS1220 采集低压信号。**每次转换都保留 ADC 原码和数据就绪时标**。采完可以断开设备，在手机或电脑上用一个 HTML 文件查看波形、检查采样间隔、分析频谱和导出 CSV。
 
 四路输入共用一个 ADC。样例里，ADC 设为 2,000 SPS，四路轮询后每路实测 **322.25 Sa/s**。同一帧里，AIN3 比 AIN0 晚 **2.315 ms**（中位数）。对 50 Hz 信号，这段时间相当于约 42° 的相位。逐点时标能让你看见这些差异。
 
-![四路实测波形、各路采样率、最大间隔和交流分量有效值](docs/viewer.png)
+[![四路实测波形、各路采样率、最大间隔和交流分量有效值](docs/viewer.png)](https://austrust.github.io/DAQ261/)
 
 ## 不接硬件，先试五秒实测样例
 
-从[发布页](https://github.com/Austrust/DAQ261/releases)下载 **analysis.html**，或在源码目录双击 [host/analysis.html](host/analysis.html)。页面自带样例，离线可用，文件留在本机。右上角可切换中英文。
+[打开四路实测样例](https://austrust.github.io/DAQ261/)。浏览器从 GitHub Pages 加载页面，在本机分析你打开的文件，不上传数据。要离线使用，下载 [analysis.html](https://github.com/Austrust/DAQ261/releases/download/v3.0.0-rc.1/analysis.html) 后双击打开，或用源码中的 [host/analysis.html](host/analysis.html)。右上角可切换中英文。
 
 1. 点通道卡片可隐藏或恢复曲线。点波形查看各路最近样本的原码、电压和时刻。
 2. 选 **查看频谱**。AIN0 在约 50 Hz 和 100 Hz 处有候选峰，来源未确认。初始波形放大 16 倍，频谱仍使用全段。点 **用波形可见时段** 可只分析当前窗口。
@@ -44,7 +44,7 @@ node host/daq.cjs csv examples/bench-4ch.daq > readings.csv
 
    刷写将替换固件并写入[分区表](partitions.csv)。先导出已有数据，初次建议用备用板验证。[工程配置](platformio.ini)使用 DIO 和原生 USB CDC。
 3. **首次读取**　新板默认关闭 Wi-Fi。串口设为 115200 波特、LF 换行，依次发 `config` 和 `status`。核对 `window_ready=true`、`state=READY` 和 `free_points=600000`。按接线指南接入经万用表核对的独立 1.5 V 电池后，发送 `sample {"channels":["AIN0"],"sps":20}`。
-4. **保存记录**　Linux 下先关闭串口监视器，再用下方命令采集。使用网页时，在电脑 Chrome 或 Edge 打开本地[配网向导](host/setup.html)，确认可安全重启后选择串口，分别生成并保存采集令牌和热点密码。写入后连接热点，在 `http://192.168.4.1/` 输入采集令牌。也可以配置两组 2.4 GHz 局域网。设备使用明文 HTTP，只在隔离可信网络内访问。详见[配网与恢复](docs/setup.md)。
+4. **保存记录**　Linux 下先关闭串口监视器，再用下方命令采集。使用网页时，下载[配网向导](https://github.com/Austrust/DAQ261/releases/download/v3.0.0-rc.1/setup.html)，在电脑上用 Chrome 或 Edge 打开。确认可安全重启后选择串口，分别生成并保存采集令牌和热点密码。写入后连接热点，在 `http://192.168.4.1/` 输入采集令牌。也可以配置两组 2.4 GHz 局域网。设备使用明文 HTTP，只在隔离可信网络内访问。详见[配网与恢复](docs/setup.md)。
 
    ```sh
    export DAQ_URL=usb DAQ_PORT=/dev/ttyACM0
