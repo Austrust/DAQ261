@@ -1,0 +1,64 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: Host / Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Verify checked-in pages, links and sample
+        run: |
+          node tools/build.cjs --check
+          node tests/distribution.cjs
+          node tools/timing.cjs
+          bash -n tools/serial.sh
+          bash -n tools/web.sh
+      - name: Exercise signal processing, transport and user interfaces
+        run: |
+          node tests/signal.cjs
+          node tests/cli.cjs
+          node tests/setup.cjs
+          node tests/ui.cjs
+      - name: Check both languages in Chrome without a live board
+        if: matrix.node == 24
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --no-audit --no-fund --ignore-scripts playwright-core@1.66.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/browser.cjs
+
+  firmware:
+    name: ESP32-S3 build and native tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PlatformIO Core
+        run: pipx install platformio==6.2.0
+      - name: Build from the public registry
+        run: pio run -e esp32s3
+      - name: Test configuration and acquisition limits with the same ArduinoJson
+        run: |
+          for test in settings plan; do
+            g++ -std=c++17 -Wall -Wextra -Werror -Iinclude -I.pio/libdeps/esp32s3/ArduinoJson/src "tests/$test.cpp" -o "$RUNNER_TEMP/$test"
+            "$RUNNER_TEMP/$test"
+          done

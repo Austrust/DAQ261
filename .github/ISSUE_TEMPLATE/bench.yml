@@ -1,0 +1,35 @@
+name: Bench result / 硬件实测
+description: Share a measurement or an independent module build
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow the [bench procedure](https://github.com/Austrust/DAQ261/blob/main/docs/validation.md). Only share material you have permission to publish. Remove identifiers and credentials.
+        请标明实测条件，勿上传未获授权的记录、设备编号或凭据。
+  - type: input
+    id: revision
+    attributes:
+      label: Firmware revision and board / 固件与板型
+    validations:
+      required: true
+  - type: textarea
+    id: circuit
+    attributes:
+      label: Circuit and reference / 电路与参考仪器
+      description: Supply, grounding, source and impedance, bias, filter and reference instrument uncertainty.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Acquisition settings / 采集条件
+      description: Channel order, gain, ADC setting, duration, connection type and radio activity.
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Observations and limitations / 结果和局限
+      description: Include the timing report, errors, clipping, resets and any independent voltage readings.
+    validations:
+      required: true

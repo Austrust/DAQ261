@@ -1,0 +1,33 @@
+name: Reproducible problem / 报告问题
+description: A failure in acquisition, setup, replay or analysis
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use [private reporting](https://github.com/Austrust/DAQ261/security/advisories/new) for security issues. Remove tokens, passwords, network names, addresses, serial numbers and private measurements. English or Chinese is welcome.
+        请勿公开凭据、网络信息、设备编号或未获授权的实验数据。
+  - type: input
+    id: version
+    attributes:
+      label: Release or commit / 版本
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 环境
+      description: Include relevant OS, browser, Node.js, board type, ADC module and connection method.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and settings / 复现步骤与参数
+      description: Use the included bench example or synthetic data where possible. Include channel order and ADC setting for timing problems.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results / 预期与实际结果
+      description: Include the error code and whether the board restarted or the capture continued.
+    validations:
+      required: true

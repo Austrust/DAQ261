@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 852" width="1120" height="852" role="img" aria-labelledby="title desc">
+  <title id="title">DAQ261 module wiring and first voltage check</title>
+  <desc id="desc">ESP32-S3 N16R8 to a 3.3 V ADS1220 breakout. Connect 3V3 to DVDD and AVDD, GND to DGND and AVSS. GPIO4 controls CS, GPIO5 drives SCLK, GPIO6 drives DIN, GPIO7 receives DOUT and GPIO15 receives DRDY. Tie the separate CLK pin low for the internal oscillator. For a first test connect an isolated 1.5 V cell positive to AIN0 and negative to AVSS.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #17344a; font-size: 20px }
+    .title { font-size: 35px; font-weight: 700; letter-spacing: -0.6px }
+    .sub { font-size: 18px; fill: #476174 }
+    .module { font-size: 27px; fill: #fff; font-weight: 700 }
+    .module-note { font-size: 17px; fill: #c6dfeb }
+    .pin { font-family: ui-monospace, monospace; font-size: 23px; font-weight: 700 }
+    .tag { font-size: 17px; letter-spacing: 1px; font-weight: 700 }
+    .wire { stroke-width: 4; fill: none }
+    .port { stroke: white; stroke-width: 3 }
+    .label { font-size: 18px; font-weight: 600; text-anchor: middle }
+  </style>
+  <rect width="1120" height="852" fill="#f3f7fa" rx="22"/>
+  <text class="title" x="42" y="56">DAQ261  /  Bench wiring</text>
+  <text class="sub" x="44" y="91">Match pin names on the two modules. Physical pin order varies.</text>
+  <rect x="845" y="29" width="232" height="48" rx="24" fill="#ffedcd"/>
+  <text x="961" y="60" class="tag" text-anchor="middle" style="fill:#834613">3.3 V LOGIC ONLY</text>
+
+  <g stroke="#cadce5" stroke-width="2" fill="#fff">
+    <rect x="42" y="126" width="294" height="457" rx="16"/>
+    <rect x="784" y="126" width="294" height="457" rx="16"/>
+  </g>
+  <g fill="#14384e">
+    <path d="M42 219V142Q42 126 58 126H320Q336 126 336 142V219Z"/>
+    <path d="M784 219V142Q784 126 800 126H1062Q1078 126 1078 142V219Z"/>
+  </g>
+  <text x="66" y="166" class="module">ESP32-S3</text>
+  <text x="66" y="195" class="module-note">N16R8 development board</text>
+  <text x="808" y="166" class="module">ADS1220</text>
+  <text x="808" y="195" class="module-note">3.3 V breakout</text>
+  <text x="560" y="166" class="tag" text-anchor="middle">SPI MODE 1</text>
+  <text x="560" y="195" class="sub" text-anchor="middle">1 MHz  ·  short leads</text>
+  <g stroke="#d6e4ea" stroke-width="1.5">
+    <path d="M62 327H316 M804 327H1058"/>
+    <path d="M62 523H316 M804 523H1058"/>
+  </g>
+
+  <!-- Each dot terminates a wire. Triangles indicate signal direction. -->
+  <g fill="#bb4f22">
+    <path d="M336 254H784" class="wire" stroke="#bb4f22"/>
+    <circle cx="336" cy="254" r="8" class="port"/><circle cx="784" cy="254" r="8" class="port"/>
+    <path d="M741 245L759 254L741 263Z"/>
+  </g>
+  <g fill="#587080">
+    <path d="M336 303H784" class="wire" stroke="#587080"/>
+    <circle cx="336" cy="303" r="8" class="port"/><circle cx="784" cy="303" r="8" class="port"/>
+  </g>
+  <g fill="#176db2">
+    <path d="M336 352H784M336 401H784M336 450H784" class="wire" stroke="#176db2"/>
+    <circle cx="336" cy="352" r="8" class="port"/><circle cx="784" cy="352" r="8" class="port"/>
+    <circle cx="336" cy="401" r="8" class="port"/><circle cx="784" cy="401" r="8" class="port"/>
+    <circle cx="336" cy="450" r="8" class="port"/><circle cx="784" cy="450" r="8" class="port"/>
+    <path d="M741 343L759 352L741 361Z M741 392L759 401L741 410Z M741 441L759 450L741 459Z"/>
+  </g>
+  <g fill="#007a73">
+    <path d="M336 499H784M336 548H784" class="wire" stroke="#007a73"/>
+    <circle cx="336" cy="499" r="8" class="port"/><circle cx="784" cy="499" r="8" class="port"/>
+    <circle cx="336" cy="548" r="8" class="port"/><circle cx="784" cy="548" r="8" class="port"/>
+    <path d="M379 490L361 499L379 508Z M379 539L361 548L379 557Z"/>
+  </g>
+  <rect x="440" y="235" width="240" height="38" rx="19" fill="#ffeddb"/>
+  <rect x="440" y="284" width="240" height="38" rx="19" fill="#e2e9ed"/>
+  <g fill="#deecf5">
+    <rect x="440" y="333" width="240" height="38" rx="19"/>
+    <rect x="440" y="382" width="240" height="38" rx="19"/>
+    <rect x="440" y="431" width="240" height="38" rx="19"/>
+  </g>
+  <g fill="#d7eeeb">
+    <rect x="440" y="480" width="240" height="38" rx="19"/>
+    <rect x="440" y="529" width="240" height="38" rx="19"/>
+  </g>
+  <g text-anchor="end">
+    <text class="pin" x="309" y="262">3V3</text>
+    <text class="pin" x="309" y="311">GND</text>
+    <text class="pin" x="309" y="360">GPIO4</text>
+    <text class="pin" x="309" y="409">GPIO5</text>
+    <text class="pin" x="309" y="458">GPIO6</text>
+    <text class="pin" x="309" y="507">GPIO7</text>
+    <text class="pin" x="309" y="556">GPIO15</text>
+  </g>
+  <g>
+    <text class="label" x="560" y="260">Regulated supply</text>
+    <text class="label" x="560" y="309">Common ground</text>
+    <text class="label" x="560" y="358">Chip select</text>
+    <text class="label" x="560" y="407">SPI clock</text>
+    <text class="label" x="560" y="456">MOSI</text>
+    <text class="label" x="560" y="505">MISO</text>
+    <text class="label" x="560" y="554">Data ready</text>
+  </g>
+  <g>
+    <text class="pin" x="811" y="262">DVDD + AVDD</text>
+    <text class="pin" x="811" y="311">DGND + AVSS</text>
+    <text class="pin" x="811" y="360">CS / CSN</text>
+    <text class="pin" x="811" y="409">SCLK</text>
+    <text class="pin" x="811" y="458">DIN</text>
+    <text class="pin" x="811" y="507">DOUT / DRDY</text>
+    <text class="pin" x="811" y="556">DRDY</text>
+  </g>
+  <rect x="42" y="606" width="1036" height="56" rx="12" fill="#deecf5"/>
+  <text x="65" y="641"><tspan font-weight="700">Clock selection</tspan><tspan dx="18">Tie CLK to DGND for the internal oscillator. Connect SCLK to GPIO5.</tspan></text>
+
+  <rect x="42" y="684" width="1036" height="136" rx="14" fill="#fff" stroke="#cadce5" stroke-width="2"/>
+  <text x="66" y="722" class="tag" style="fill:#006b65">FIRST READING</text>
+  <text x="66" y="757" style="font-weight:700">Isolated 1.5 V cell</text>
+  <text x="66" y="790" class="sub">Verify with a meter first.</text>
+  <circle cx="348" cy="726" r="17" fill="#ffedcd"/><circle cx="348" cy="779" r="17" fill="#e3edf3"/>
+  <text x="348" y="734" class="pin" text-anchor="middle">+</text>
+  <text x="348" y="787" class="pin" text-anchor="middle">−</text>
+  <path d="M376 726H531" class="wire" stroke="#bb4f22"/>
+  <path d="M376 779H531" class="wire" stroke="#587080"/>
+  <text class="pin" x="548" y="734">AIN0</text>
+  <text class="pin" x="548" y="787">AVSS</text>
+  <path d="M665 705V799" stroke="#cadce5" stroke-width="2"/>
+  <text x="696" y="724" style="font-weight:700;fill:#834613">No isolation</text>
+  <text x="696" y="757" class="sub">Keep AIN0 within 0 to 2.048 V.</text>
+  <text x="696" y="790" class="sub">Never connect mains or ±10 V.</text>
+</svg>

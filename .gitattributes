@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.daq binary
+*.png binary
+web/index.html linguist-generated=true
+host/analysis.html linguist-generated=true

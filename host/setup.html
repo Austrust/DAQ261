@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DAQ261 · USB setup</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f5;color:#122e41;font:15px/1.55 system-ui,sans-serif}
+main,.mast{width:min(1080px,94%);margin:0 auto}main{margin:22px auto 36px}
+.mast,.field,.buttons,h1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{background:#102838;color:white}.mast{justify-content:space-between;padding:16px 0}#lang{background:transparent;border-color:#496274}
+h1,h2,p{margin:0}h1{font-size:22px;letter-spacing:-.03em}h1 span{font-size:16px;font-weight:500;color:#c2d7dd;letter-spacing:0}
+h2{font-size:18px;font-weight:680;margin-bottom:12px}h2 b{color:#006d63;margin-right:10px;font:650 15px ui-monospace,monospace}
+.intro{margin:8px 0 20px}.intro,small,footer,.minor{color:#465f73}small,.minor,footer{font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.3fr);gap:16px;align-items:start}
+section{background:white;padding:clamp(15px,2.4vw,24px);border:1px solid #d5dfe4;border-radius:14px;box-shadow:0 2px 6px #20395005;min-width:0}
+label{font-weight:600;font-size:14px}label.check{display:flex;align-items:flex-start;gap:9px;font-weight:500;margin:12px 0;cursor:pointer}
+input,button{font:inherit;border:1px solid #bacbd8;color:inherit;background:white;border-radius:7px;padding:9px 11px;min-width:0;max-width:100%}
+input{font:15px/1.5 ui-monospace,monospace}input[type=checkbox]{flex:none;margin:3px 0 0;width:17px;height:17px;accent-color:#006f6e}
+button{cursor:pointer;background:#f0f5f9;border-color:#dce5ec;font-size:14px;font-weight:600}
+button:hover:enabled{filter:brightness(.96)}button:disabled,input:disabled{opacity:.55;cursor:default}
+.go{background:#006d63;color:white;border-color:transparent}.go:disabled{opacity:1;background:#dae5e9;color:#51697b}
+:focus-visible{outline:3px solid #1182b5;outline-offset:2px}
+.field{margin:5px 0;gap:6px}.field input{flex:1;min-width:130px}.space{margin-top:14px}
+.warning{padding:12px;border-radius:8px;border-left:3px solid #b76121;background:#fff5e4;color:#743d14;font-size:14px}
+#board{white-space:pre-line;border-radius:8px;background:#12263a;color:#d5e3ef;padding:14px;margin:16px 0;font:14px/1.7 ui-monospace,monospace}
+.notice{color:#006460;overflow-wrap:anywhere;margin:10px 0 0}.notice:empty{margin:0}.bad{color:#a23218}
+fieldset{min-width:0;border:0;padding:0;margin:0}hr{height:1px;border:0;background:#dce5ec;margin:18px 0}
+.lan{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.lan input{display:block;width:100%;margin-top:4px}
+#save{padding:11px 20px}#clear{background:white}footer{margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:790px){.grid{grid-template-columns:1fr}main,.mast{width:min(94%,620px)}.intro{margin-bottom:12px}}
+@media(max-width:510px){input{font-size:16px}.field input{flex-basis:100%}.lan{grid-template-columns:1fr}h1{font-size:20px}#save{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="mast"><h1><svg width="36" height="31" viewBox="0 0 36 31" aria-hidden="true"><path d="M1 16h6l4-12 7 23 6-20 4 9h7" fill="none" stroke="#60e5c5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg><b>DAQ261</b><span data-zh="USB 配置">USB setup</span></h1><button id="lang">中文</button></div></header>
+<main>
+  <p class="intro" data-zh="首次使用可以直接通过 USB 采集。需要通过网页或网络接口访问时，再用此离线向导配网。">You can acquire over USB immediately. Use this offline wizard to enable the web interface and network API.</p>
+  <div class="grid">
+    <section>
+      <h2><b>01</b><span data-zh="识别采集板">Identify the board</span></h2>
+      <p class="warning" data-zh="先导出全部记录。插入 USB 或打开串口都可能重启采集板并清空记录。断开外部信号和电极后再接电脑。">Export all runs first. Plugging in USB or opening a port can reset the board and erase recordings. Disconnect external inputs and electrodes before connecting a computer.</p>
+      <label class="check"><input id="safe" type="checkbox" autocomplete="off"><span data-zh="记录已导出，输入已断开，可以重启。">My data is saved, inputs are disconnected and a reset is safe.</span></label>
+      <div class="buttons"><button id="connect" class="go" disabled data-zh="选择串口">Choose port</button><button id="disconnect" disabled data-zh="断开并清空">Close &amp; clear</button></div>
+      <div id="board" aria-live="polite"></div>
+      <p class="minor" data-zh="先关闭其他串口工具。仅选这块 DAQ261 的端口。向导会以 115200 波特率读取配置与状态，不会自动修改设置。">Close other serial monitors. Choose only the DAQ261 port. The wizard reads configuration and status at 115200 baud. It waits for your approval before changing settings.</p>
+      <p id="link" class="notice" role="status"></p>
+    </section>
+    <section>
+      <h2><b>02</b><span data-zh="设置网络与访问令牌">Network and access</span></h2>
+      <fieldset id="fields">
+        <label for="host" data-zh="主机名与热点名称">Hostname and hotspot name</label>
+        <div class="field"><input id="host" value="daq261" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+        <small data-zh="用小写字母、数字或中间连字符。同一网络中的每块板需要不同名称。">Use lowercase letters, digits or interior hyphens. Give each board on a LAN a unique name.</small>
+        <div class="space"><label for="token" data-zh="采集令牌">Acquisition token</label></div>
+        <div class="field"><input id="token" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off"><button id="newToken" data-zh="生成">Generate</button><button id="copyToken" data-zh="复制">Copy</button></div>
+        <small data-zh="网页和 API 共用。允许 16 至 63 个英文字母、数字或 . _ -，请单独保存。">For the web interface and API. Use 16–63 letters, digits or . _ - and save it privately.</small>
+        <label class="check"><input id="useAp" type="checkbox" checked autocomplete="off"><span data-zh="开启加密热点，局域网不可用时启用">Enable a password-protected hotspot when no LAN is available</span></label>
+        <div id="apFields">
+          <label for="ap" data-zh="热点密码">Hotspot password</label>
+          <div class="field"><input id="ap" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off"><button id="newAp" data-zh="生成">Generate</button><button id="copyAp" data-zh="复制">Copy</button></div>
+        </div>
+        <label class="check"><input id="useLan" type="checkbox" autocomplete="off"><span data-zh="优先连接已有的 2.4 GHz 无线网络">Try existing 2.4 GHz Wi-Fi networks first</span></label>
+        <div id="lanFields" hidden>
+          <div class="lan">
+            <label><span data-zh="网络名称 1">SSID 1</span><input id="ssid0" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            <label><span data-zh="密码 1">Password 1</span><input id="pass0" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off"></label>
+          </div>
+          <div class="lan">
+            <label><span data-zh="网络名称 2（可选）">SSID 2 (optional)</span><input id="ssid1" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            <label><span data-zh="密码 2">Password 2</span><input id="pass1" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off"></label>
+          </div>
+        </div>
+        <small data-zh="无线密码须为 8 至 63 个可打印 ASCII 字符，不得与令牌相同。只在可信网络使用，HTTP 传输未加密。">Wi-Fi passwords must be 8–63 printable ASCII characters and differ from the token. Use only trusted networks. HTTP traffic is unencrypted.</small>
+        <label class="check"><input id="reveal" type="checkbox" autocomplete="off"><span data-zh="显示令牌和密码">Show token and passwords</span></label>
+        <p id="copyNote" class="notice" role="status"></p>
+        <hr>
+        <h2><b>03</b><span data-zh="确认并写入">Review and apply</span></h2>
+        <p class="minor" data-zh="写入会替换全部网络和令牌、清除自定义网页、关闭远程维护和 OTA，随后重启。此页不会保存密钥。复制后请注意系统剪贴板和浏览器的密码保存提示。">This replaces all network settings and tokens, clears custom web content, disables remote maintenance and OTA, and restarts the board. The page does not store secrets. Check your clipboard and decline browser password saving on shared computers.</p>
+        <label class="check"><input id="ack" type="checkbox" autocomplete="off" disabled><span data-zh="我已单独保存令牌和密码，确认替换此板配置并重启。">I saved my token and passwords separately and approve replacing this board’s settings and restarting.</span></label>
+        <div class="buttons"><button id="save" class="go" disabled data-zh="写入配置并重启">Apply and restart</button><button id="clear" data-zh="清空输入">Clear fields</button></div>
+      </fieldset>
+      <p id="result" class="notice" role="status"></p>
+    </section>
+  </div>
+  <footer data-zh="DAQ261 3.x · 本地 USB 串口 · 需支持 Web Serial 的桌面版 Chrome 或 Edge。">DAQ261 3.x · Local USB serial · Requires a desktop browser with Web Serial, such as Chrome or Edge.</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const labels = Array.from(document.querySelectorAll('[data-zh]'), el => [el, el.textContent]);
+const messages = new Map();
+let zh = /^zh/i.test(navigator.language), port, reader, writer, board, busy = false, pending = '';
+const supported = !!(window.isSecureContext && navigator.serial && window.crypto?.getRandomValues);
+const secrets = ['token','ap','pass0','pass1'];
+const encoder = new TextEncoder();
+function say(id, en='', cn='', bad=false) {
+  messages.set(id, [en,cn,bad]);
+  $(id).textContent = zh ? cn : en;
+  $(id).className = bad ? 'notice bad' : 'notice';
+}
+function refresh() {
+  $('board').textContent = board ? `DAQ261  ${board.fw}\nBoot    ${board.boot}` : zh ? '未连接' : 'Disconnected';
+  $('safe').disabled = busy || !!port || !supported;
+  $('connect').disabled = !$('safe').checked || !supported || busy || !!port;
+  $('disconnect').disabled = !port || busy;
+  $('fields').disabled = busy || !supported;
+  $('ack').disabled = busy || !board;
+  $('save').disabled = busy || !board || !$('ack').checked;
+  $('apFields').hidden = !$('useAp').checked;
+  $('lanFields').hidden = !$('useLan').checked;
+}
+function language() {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  document.title = zh ? 'DAQ261 · USB 配置' : 'DAQ261 · USB setup';
+  $('lang').textContent = zh ? 'English' : '中文';
+  for (const [el,en] of labels) el.textContent = zh ? el.dataset.zh : en;
+  for (const [id,args] of messages) say(id,...args);
+  refresh();
+}
+$('lang').onclick = () => { zh = !zh; language(); };
+$('safe').onchange = $('ack').onchange = refresh;
+function edited() {
+  $('ack').checked = false;
+  say('copyNote'); say('result'); refresh();
+}
+for (const id of ['host','ssid0','ssid1',...secrets]) $(id).oninput = edited;
+$('useAp').onchange = () => { if (!$('useAp').checked) $('ap').value = ''; edited(); };
+$('useLan').onchange = () => {
+  if (!$('useLan').checked) for (const id of ['ssid0','ssid1','pass0','pass1']) $(id).value = '';
+  edited();
+};
+function reveal() { for (const id of secrets) $(id).type = $('reveal').checked ? 'text' : 'password'; }
+$('reveal').onchange = reveal;
+function clearFields() {
+  for (const id of ['ssid0','ssid1',...secrets]) $(id).value = '';
+  $('host').value = 'daq261';
+  $('useAp').checked = true;
+  $('useLan').checked = $('reveal').checked = $('ack').checked = false;
+  reveal(); say('copyNote'); refresh();
+}
+$('clear').onclick = () => { clearFields(); say('result'); };
+for (const [id,suffix] of [['token','Token'],['ap','Ap']]) {
+  $('new'+suffix).onclick = () => {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    $(id).value = Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    edited();
+  };
+  $('copy'+suffix).onclick = async () => {
+    if (!$(id).value) return say('copyNote','Generate or enter a value first.','请先生成或输入内容。',true);
+    try {
+      await navigator.clipboard.writeText($(id).value);
+      say('copyNote',id==='ap'?'Hotspot password copied.':'Acquisition token copied.',id==='ap'?'已复制热点密码。':'已复制采集令牌。');
+    } catch { say('copyNote','Enable Show and copy manually in private.','请在安全环境中勾选显示并手动复制。',true); }
+  };
+}
+function requireThat(condition,en,cn) {
+  if (!condition) throw new UserNotice(en,cn);
+}
+// Report only our own messages. Never display untrusted serial lines or exceptions.
+class UserNotice extends Error {
+  constructor(en,cn) { super(en); this.cn = cn; }
+}
+function settings() {
+  const hostname = $('host').value, token = $('token').value;
+  requireThat(/^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/.test(hostname),
+    'Check the hostname. Use 1–32 lowercase letters, digits or interior hyphens.','主机名应为 1 至 32 个小写字母、数字或中间连字符。');
+  requireThat(/^[A-Za-z0-9._-]{16,63}$/.test(token),
+    'Generate a token or check its length and characters.','请生成令牌或检查长度与字符。');
+  function key(password) {
+    requireThat(/^[\x20-\x7e]{8,63}$/.test(password) && token!==password,
+      'Check Wi-Fi passwords. Use 8–63 printable ASCII characters, different from the token.',
+      '请检查无线密码。须为 8 至 63 个可打印 ASCII 字符，不得与令牌相同。');
+    return password;
+  }
+  const config = {hostname,token,networks:[]};
+  if ($('useAp').checked) config.ap = key($('ap').value);
+  if ($('useLan').checked) for (let i=0; i<2; i++) {
+    const ssid = $('ssid'+i).value, password = $('pass'+i).value;
+    if (i && !ssid && !password) continue;
+    requireThat(ssid.length && encoder.encode(ssid).length<=32 && !/[\u0000-\u001f\u007f-\u009f]/.test(ssid) &&
+      new TextDecoder('utf-8',{ignoreBOM:true}).decode(encoder.encode(ssid))===ssid && !config.networks.some(n=>n.ssid===ssid),
+      'Use distinct network names, 1–32 UTF-8 bytes each, without control characters.',
+      '网络名称不可重复，须为 1 至 32 个 UTF-8 字节且不含控制字符。');
+    config.networks.push({ssid,password:key(password)});
+  }
+  requireThat(config.ap || config.networks.length,'Select a hotspot or an existing network.','请至少选择热点或一个已有网络。');
+  return config;
+}
+async function timed(promise,ms=4500) {
+  let timer;
+  const timeout = new Promise((_,reject)=>{ timer = setTimeout(()=>reject(new Error()),ms); });
+  try { return await Promise.race([promise,timeout]); }
+  finally { clearTimeout(timer); }
+}
+async function reply() {
+  const decoder = new TextDecoder();
+  const activeReader = reader;
+  for (;;) {
+    const end = pending.indexOf('\n');
+    if (end<0) {
+      const chunk = await activeReader.read();
+      if (chunk.done || reader!==activeReader) throw new Error();
+      pending += decoder.decode(chunk.value,{stream:true});
+      if (pending.length>8192) throw new Error();
+      continue;
+    }
+    const line = pending.slice(0,end).trim();
+    pending = pending.slice(end+1);
+    if (!line.startsWith('{')) continue; // ESP32 boot banner
+    return JSON.parse(line);
+  }
+}
+async function ask(line) {
+  await timed(writer.write(encoder.encode(line+'\n')));
+  return timed(reply());
+}
+function identity(r) {
+  return r.ok===true && r.device==='daq261' && r.protocol===2 && r.schema===3 &&
+    typeof r.boot==='string' && /^[a-f0-9]{16}$/.test(r.boot);
+}
+async function inspect(expected) {
+  const config = await ask('config');
+  requireThat(identity(config) && config.provisioning===1 && typeof config.fw==='string' &&
+    /^3\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(config.fw),
+    'Choose a DAQ261 running setup-capable 3.x firmware.','请选择支持配置的 DAQ261 3.x 固件。');
+  const status = await ask('status');
+  requireThat(identity(status) && status.type==='status' && status.boot===config.boot && status.fw===config.fw &&
+    (!expected || (config.boot===expected.boot && config.fw===expected.fw)),
+    'Board identity or boot changed. Reconnect and check the device.','设备标识或启动编号发生变化，请重新连接并核对。');
+  requireThat(status.runs===0 && status.state==='READY',
+    'Setup requires READY and zero runs. Export any data and check the board first.',
+    '要求 READY 且无采集段。请先导出数据并检查设备。');
+  return {fw:config.fw,boot:config.boot,configured:config.token_set===true};
+}
+async function closePort() {
+  const r=reader, w=writer, p=port;
+  reader=writer=port=board=null; pending='';
+  $('safe').checked = $('ack').checked = false;
+  if (r) {
+    try { await timed(r.cancel(),800); } catch {}
+    try { r.releaseLock(); } catch {}
+  }
+  if (w) { try { w.releaseLock(); } catch {} }
+  if (p) { try { await timed(p.close(),1500); } catch {} }
+}
+function report(target,error) {
+  if (error instanceof UserNotice) say(target,error.message,error.cn,true);
+  else say(target,'Cannot verify the board. Check USB, port permissions and other serial tools.',
+    '无法验证采集板。请检查 USB、串口权限并关闭其他串口工具。',true);
+}
+$('connect').onclick = async () => {
+  if (busy || port || !supported || !$('safe').checked) return;
+  busy=true; refresh(); say('result');
+  say('link','Waiting for a DAQ261 port…','正在等待选择 DAQ261 串口…');
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({baudRate:115200});
+    reader = port.readable.getReader(); writer = port.writable.getWriter();
+    await new Promise(resolve=>setTimeout(resolve,1600)); // allow USB-UART reset to finish
+    board = await inspect();
+    $('ack').checked = false;
+    if (board.configured) say('link','Ready · This board already has network settings. Applying will replace them.',
+      '已就绪 · 这块板已有网络配置，写入将覆盖原有配置。');
+    else say('link','Ready · No runs in memory.','已就绪 · 缓存中无采集段。');
+  } catch (e) { await closePort(); report('link',e); }
+  finally { busy=false; refresh(); }
+};
+$('disconnect').onclick = async () => {
+  if (busy) return;
+  busy=true; clearFields(); await closePort(); busy=false;
+  say('link'); say('result'); refresh();
+};
+$('save').onclick = async () => {
+  if (busy || !board || !port || !$('ack').checked || !$('safe').checked) return;
+  let config;
+  try { config = settings(); }
+  catch (e) { edited(); report('result',e); return; }
+  busy=true; refresh(); say('link');
+  say('result','Checking board and applying settings once…','正在核对设备并写入一次配置…');
+  let sent=false;
+  try {
+    const current = await inspect(board);
+    if (!$('ack').checked || !board || !port) throw new Error();
+    sent=true;
+    const response = await ask(`provision ${current.boot} ${JSON.stringify(config)}`);
+    if (!identity(response) || response.boot!==current.boot || response.reboot!==true) throw new Error();
+    const lan = config.networks.length ? `http://${config.hostname}.local/` : '';
+    const ap = config.ap ? `http://192.168.4.1/` : '';
+    const route = [lan,ap].filter(Boolean).join(' · ');
+    say('result',`Settings accepted. After reboot, connect to the LAN or the configured hotspot and open the matching address. ${route}`,
+      `已接受配置。重启后连接局域网或已配置的热点，再打开相应地址。${route}`);
+  } catch (e) {
+    if (sent) say('result','Write unconfirmed. Check the board before trying again. Nothing was resent.',
+      '写入结果未确认。请先检查采集板，再决定是否重试。本页未重发。',true);
+    else report('result',e);
+  } finally { clearFields(); await closePort(); busy=false; refresh(); }
+};
+window.addEventListener('pagehide',()=>{ clearFields(); void closePort(); });
+if (supported) navigator.serial.addEventListener('disconnect',async event=>{
+  if (!busy && port && event.target===port) {
+    await $('disconnect').onclick();
+    say('link','Port disconnected. Select it again to continue.','串口已断开，请重新选择。',true);
+  }
+});
+else say('link','Open this file in desktop Chrome or Edge with Web Serial enabled. A trusted localhost origin also works.',
+  '请使用允许 Web Serial 的桌面版 Chrome 或 Edge 打开本地文件，也可以通过本机 localhost 访问。',true);
+$('safe').checked=false;
+clearFields(); language();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2027 DAQ261 contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

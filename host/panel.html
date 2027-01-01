@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<!--ONLINE--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><!--/ONLINE-->
+<!--OFFLINE--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><!--/OFFLINE-->
+<title>DAQ261 · 电压采集</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--sea:#006d63;--line:#d5dfe4;--dim:#4a6070;--red:#af3719;--mono:ui-monospace,Consolas,monospace;color-scheme:light}
+body{margin:0;background:#eff3f5;color:#122e41;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,.bar{width:min(1180px,94%);margin:auto}main{padding:20px 0 52px}
+header{background:#102838;color:white}.bar,.row,nav,h1,.tools,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar,.row{justify-content:space-between}.bar{padding:17px 0}.brand{font-weight:760;letter-spacing:-.03em;font-size:22px}
+#title{color:#b7cfde;font-size:16px;font-weight:500;padding-left:14px;border-left:1px solid #425d6e}
+#network{color:#89ebd7;font:13px var(--mono)}#lang{background:transparent;color:#fff;border-color:#607988;padding:6px 12px;font-size:14px}
+h1,h2,p{margin:0}h1{gap:16px}h2{font-size:18px;font-weight:680;letter-spacing:-.015em}
+small,.hint,footer,label{font-size:13px;color:var(--dim)}section{background:white;padding:clamp(14px,2vw,24px);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 6px #162d3a04;margin-bottom:15px}
+button,select,input,.button,a{font:inherit;border-radius:7px;border:1px solid #bbcbd4;color:inherit;background:white;padding:8px 13px;max-width:100%;min-width:0}
+button,.button,a{font-weight:610;font-size:14px;text-decoration:none}button,select,.button,a{cursor:pointer}
+button:hover:enabled,.button:hover,a:hover{border-color:var(--sea);background:#edfaf6;color:#00554e}
+button:disabled{cursor:default;opacity:.44}.go{background:var(--sea);color:#fff;border-color:var(--sea)}#stop{color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.button:focus-within{outline:3px solid #0a91cc;outline-offset:3px}
+#config{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:12px;margin:15px 0}
+label select,label input{display:block;width:100%;margin-top:5px;color:#163449;font-size:15px;padding-inline:8px}
+#msg{margin:0 2px 14px;color:var(--sea);font-size:14px;white-space:pre-line}#msg.bad,.bad{color:var(--red)}#msg:empty,.hint:empty,.bad:empty{display:none}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(212px,100%),1fr));gap:10px}.card{font:inherit;text-align:left;border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:#f9fbfc}
+.card strong{display:block;font:600 clamp(17px,2vw,24px)/1.55 var(--mono);letter-spacing:-.04em;white-space:nowrap}.card b{color:var(--ink);font:700 14px var(--mono)}.card b:before{content:'';display:inline-block;background:var(--ink);height:10px;width:10px;border-radius:3px;margin-right:7px}.card small{display:block;font-size:12px}
+.card[aria-pressed=false]{background:transparent;color:#647984}.card[aria-pressed=false] b{color:#647984;text-decoration:line-through}.card[aria-pressed=false] b:before{background:transparent;border:1px solid #647984}
+.plot{padding:14px 16px;border-radius:10px;background:#0f2333;color:#f4f8ff;margin:12px 0;font-size:14px}.plot small{color:#b5cddd}
+canvas{display:block;width:100%;height:clamp(235px,31vh,340px);touch-action:pan-y;cursor:crosshair}
+.chart{position:relative}.chart:after{content:'';position:absolute;pointer-events:none;left:var(--x,-6px);opacity:var(--visible,0);top:12px;bottom:27px;border-left:1px dashed #ecf7ffb0}
+output{display:block;white-space:pre-wrap;color:#b5cddd;font:12px/1.6 var(--mono);min-height:20px}
+#details,#footer,.note{margin-top:11px}#details{font:12px/1.6 var(--mono)}#legend{margin:4px 0 12px}
+input[type=range]{accent-color:var(--sea);padding:0}#tune{margin-top:12px}.tools{margin-top:15px}footer{padding:5px}
+/* <!--ONLINE--> */
+#login{display:flex;align-items:end;flex-wrap:wrap;gap:10px}#login label{flex:1;min-width:min(210px,100%);max-width:420px}#login button{min-height:41px}#history{max-width:100%}progress{width:100%;accent-color:var(--sea)}
+/* <!--/ONLINE--> */
+/* <!--OFFLINE--> */
+#file{position:absolute;opacity:0;height:1px;width:1px}.button{color:#fff}#drop{padding-block:17px}#drop.hover{outline:2px dashed var(--sea);background:#dcf8ef}
+#source{margin-top:8px}#analysis{scroll-margin-top:14px}#fftInfo{margin:12px 0;color:var(--dim);font-size:14px}#peaks{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}#peaks span{padding:8px 11px;border-radius:6px;background:#f0f6f8;font:13px/1.5 var(--mono)}#peaks b{display:block;color:#025f59}
+/* <!--/OFFLINE--> */
+@media(max-width:660px){body{font-size:14px}.bar{padding:11px 0}.bar nav{flex:1 auto;justify-content:space-between}.brand{font-size:20px}#title{font-size:15px}main{padding-top:12px}h2{font-size:16px}#config{grid-template-columns:repeat(2,minmax(0,1fr))}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.card{padding:9px;min-width:0}.card:only-child{grid-column:1/-1}.card strong{font-size:clamp(12px,3.85vw,19px)}.card small{font-size:11px}.plot{padding:10px;margin-inline:-6px}canvas{height:232px}button,select,input,.button,a{font-size:14px;padding:9px}input[type=range]{width:100%}#tune{width:100%}#tune nav{width:100%}#tune select{flex:1 auto}#msg{margin-bottom:10px}#config select,#config input{font-size:14px}#network{font-size:12px}}
+</style></head><body>
+<header><div class="bar"><h1><span class="brand"><svg width="36" height="31" viewBox="0 0 36 31" aria-hidden="true"><path d="M1 16h6l4-12 7 23 6-20 4 9h7" fill="none" stroke="#60e5c5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>DAQ261</span><span id="title"></span></h1><nav><span id="network"></span><button id="lang" type="button">中文</button></nav></div></header>
+<main><noscript>Enable JavaScript to use DAQ261. 请启用 JavaScript。</noscript>
+<!--ONLINE-->
+<section><form id="login" autocomplete="off"><label><span data-zh="采集令牌">Acquisition token</span><input id="token" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" minlength="16" maxlength="63" required></label><button class="go" id="connect" data-zh="连接">Connect</button></form>
+<div class="row" id="session" hidden><h2 data-zh="当前设备">Connected device</h2><small id="space"></small><button id="disconnect" data-zh="断开并清除令牌">Disconnect &amp; forget token</button></div>
+<p class="hint note" data-zh="仅在可信网络使用。HTTP 明文传输，令牌只保留在本页内存中。">Use a trusted network. HTTP is unencrypted. This page keeps the token in memory only.</p></section>
+<section><h2 data-zh="采集设置">Capture settings</h2>
+<form id="form"><div id="config">
+<label><span data-zh="输入 0 / 1">Inputs 0 / 1</span><select id="p0"><option value="AIN0,AIN1">AIN0, AIN1</option><option>AIN0</option><option>AIN1</option><option value="D01">D01 (0 − 1)</option><option value="" data-zh="关闭">Off</option></select></label>
+<label><span data-zh="输入 2 / 3">Inputs 2 / 3</span><select id="p1"><option value="AIN2,AIN3">AIN2, AIN3</option><option>AIN2</option><option>AIN3</option><option value="D23">D23 (2 − 3)</option><option value="" data-zh="关闭">Off</option></select></label>
+<label><span data-zh="ADC 档位 · SPS">ADC rate · SPS</span><select id="sps"><option>20</option><option>330</option><option selected>1000</option><option>2000</option></select></label>
+<label><span data-zh="终止条件">Stop after</span><select id="unit"><option value="seconds" data-zh="时长 / s">Seconds</option><option value="frames" data-zh="帧数 / 每路">Frames per input</option></select></label>
+<label><span data-zh="采集量">Count</span><input id="amount" type="number" min="1" step="1" value="5" required></label>
+<label><span data-zh="标签 · 可选">Run ID · optional</span><input id="name" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,39}"></label></div>
+<div class="row"><nav><button class="go" id="start" data-zh="开始采集" disabled>Start capture</button><button id="once" type="button" data-zh="读取一帧" disabled>Read one frame</button><button id="stop" type="button" data-zh="停止" disabled>Stop</button></nav><small id="selection"></small></div></form>
+<progress id="progress" value="0" hidden></progress>
+<p class="hint note" data-zh="单端相对 AVSS，标称 0–2.048 V。差分增益 64，标称 ±32 mV，请先核对偏置。多路顺序采集，共享 ADC 档位。">Single-ended 0–2.048 V relative to AVSS. Differential ±32 mV at gain 64 requires correct bias. Inputs share one ADC and are scanned sequentially.</p></section>
+<section class="row"><h2 data-zh="本次开机">Runs since boot</h2><nav><select id="history" aria-label="Runs / 历史记录" disabled></select><button id="load" data-zh="读取记录" disabled>Load</button><button id="sync" data-zh="刷新" disabled>Refresh</button></nav></section>
+<!--/ONLINE-->
+<!--OFFLINE-->
+<section id="drop"><div class="row"><div><h2 data-zh="拖入采集记录">Drop a .daq recording here</h2><p class="hint" data-zh="本机分析，文件不会上传。">Your files stay on this device.</p></div>
+<nav><label class="button go"><input type="file" id="file" accept=".daq"><span data-zh="打开 .daq">Open .daq</span></label><button id="example" type="button" data-zh="回放四路样例 · 5 秒">Replay 5 s demo</button></nav></div><p class="hint" id="source"></p></section>
+<!--/OFFLINE-->
+<p id="msg" role="status" aria-live="polite"></p>
+<section id="readout" hidden><div class="row"><h2 id="caption"></h2><small id="stamp"></small></div>
+<p id="legend" class="hint"></p><div id="cards"></div>
+<div id="trace" hidden><div class="plot"><div class="row"><strong id="axis"></strong><small id="extent"></small></div><div class="chart" id="timeCanvas"><canvas id="wave" aria-label="Voltage vs time / 电压随时间的曲线"></canvas></div><output id="cursor"></output></div>
+<div class="row" id="tune"><nav><select id="scale" aria-label="Voltage scale / 纵轴"><option value="ac" data-zh="减去均值 · µV">AC · µV</option><option value="dc" data-zh="原始电压 · V">Raw voltage · V</option></select><select id="zoom" aria-label="Zoom / 时间轴缩放"><option value="1" data-zh="全段">Full record</option><option value="4">4×</option><option value="16">16×</option><option value="64">64×</option></select><input id="pan" type="range" min="0" max="1000" value="0" aria-label="Pan / 移动时间窗口"></nav><small data-zh="横轴为采集起点后的秒数">Seconds since capture began</small></div></div>
+<nav class="tools"><button id="archive" data-zh="保存记录 .daq" disabled>Save .daq</button><button id="csv" data-zh="原始数据 CSV" disabled>Raw CSV</button><button id="snapshot" data-zh="单帧 CSV" disabled>Frame CSV</button>
+<!--OFFLINE--><a href="#analysis" class="go" data-zh="查看频谱 ↓">Spectrum ↓</a><!--/OFFLINE--></nav>
+<!--OFFLINE--><p id="skew" class="hint note"></p><!--/OFFLINE-->
+<p id="details" class="hint"></p></section>
+<!--OFFLINE--><section id="analysis" hidden>
+<div class="row"><h2 data-zh="单边幅值谱">Amplitude spectrum</h2><small data-zh="按时标重采样 · Hann 窗 · 单边峰值">Resampled timestamps · Hann window · One-sided peak amplitude</small></div>
+<form id="fftForm"><div id="config">
+<label><span data-zh="分析通道">Channel</span><select id="channel"></select></label>
+<label><span data-zh="开始 / s">From / s</span><input type="number" id="from" min="0" step="any"></label>
+<label><span data-zh="结束 / s">Until / s</span><input type="number" id="to" min="0" step="any"></label>
+<label><span data-zh="预处理">Detrend</span><select id="trend"><option value="linear" data-zh="去线性趋势">Linear</option><option value="mean" data-zh="仅去均值">Mean only</option></select></label>
+<label><span data-zh="显示上限 / Hz">Plot limit / Hz</span><input type="number" id="maxHz" min="0" step="any"></label>
+<label><span data-zh="纵轴">Y axis</span><select id="vertical"><option value="linear" data-zh="µV 峰值">µV peak</option><option value="log" data-zh="dB re 1 V 峰值">dB re 1 V peak</option></select></label>
+</div><nav><button class="go" data-zh="更新频谱">Update</button><button id="useZoom" type="button" data-zh="用波形可见时段">Use visible waveform</button><button id="reset" type="button" data-zh="全时段">Full interval</button><button id="freqCSV" type="button" data-zh="幅值谱 CSV" disabled>Spectrum CSV</button></nav></form>
+<p id="fftInfo"></p><p id="warn" class="bad" role="status"></p>
+<div class="plot" id="specPanel"><div class="row"><strong id="axisF"></strong><small data-zh="频率 / Hz">Frequency / Hz</small></div><div class="chart" id="freqCanvas"><canvas id="freq" aria-label="Spectrum / 单通道幅值谱"></canvas></div><output id="binCursor"></output></div>
+<div id="peaks" aria-label="Candidate peaks / 候选谱峰"></div><p class="hint" data-zh="候选峰用原始时标拟合。波形缩放不会自动改变频谱时段。曲线与 CSV 使用重采样后的 FFT，CSV 总是导出到奈奎斯特频率。实际带宽受模拟滤波、源阻抗与混叠影响。">Candidate peaks use the original timestamps. Waveform zoom does not change the analysis interval automatically. The plot and CSV use the resampled FFT. CSV includes every bin through Nyquist. Filtering, source impedance and aliasing affect interpretation.</p>
+</section><!--/OFFLINE-->
+<footer><span data-zh="R6 · ADS1220 · 引脚电压按标称基准换算。R6 有中点偏置与成对滤波电容。非隔离输入，禁止直连强电。">R6 · ADS1220 · Nominal pin voltages. R6 has midpoint bias and paired filter capacitors. Non-isolated inputs. Never connect to mains.</span>
+<!--ONLINE--><p class="note" data-zh="重启或断电会清空缓存，请先保存 .daq。频谱在配套离线分析页查看。">Save .daq files before restarting or removing power. The board buffer is volatile. Open saved files in the offline viewer for spectral analysis.</p><!--/ONLINE--></footer>
+</main><script>
+/* RECORD */
+const $=id=>document.getElementById(id),text=(id,v)=>$(id).textContent=v;
+let zh=/^zh/i.test(navigator.language);
+const tr=(en,cn)=>zh?cn:en;
+function localize(){
+  document.documentElement.lang=tr('en','zh-CN');
+  for(const el of document.querySelectorAll('[data-zh]')){
+    el.dataset.en??=el.textContent;el.textContent=tr(el.dataset.en,el.dataset.zh);
+  }
+  text('lang',tr('中文','English'));text('title',$('file')?tr('Signal viewer','主机频谱分析'):tr('Voltage capture','电压采集'));
+  document.title='DAQ261 · '+$('title').textContent;
+}
+localize();
+$('lang').onclick=()=>{zh=!zh;localize();if(record)renderRecord();refreshLabels()};
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—';
+const colors=['#007466','#235cbd','#944807','#8736ac'],light=['#44efd0','#64adff','#ffb55f','#df96ff'];
+let record=null,shown=[],summary=[],selection=null;
+function note(v,bad=false){text('msg',v);$('msg').className=bad?'bad':''}
+function download(name,parts){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts));a.download=name;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function clearView(){
+  record=selection=null;shown=[];summary=[];$('cards').replaceChildren();$('trace').hidden=$('readout').hidden=true;
+  for(const id of ['archive','csv','snapshot']){$(id).disabled=true;$(id).onclick=null}
+  for(const id of ['details','legend','stamp','caption'])text(id,'');
+  if($('analysis'))$('analysis').hidden=true;
+}
+function canvas(id){
+  const el=$(id),w=el.clientWidth||300,h=el.clientHeight||290,k=Math.min(window.devicePixelRatio||1,2);
+  el.width=w*k;el.height=h*k;const c=el.getContext('2d');c.scale(k,k);c.font='11px ui-monospace,monospace';return {c,w,h};
+}
+function axes(id,x0,x1,y0,y1,xdec=3){
+  const {c,w,h}=canvas(id),l=w<410?67:88,b=h-27,r=w-10,top=12,dx=w<500?3:6;
+  const X=x=>l+(x-x0)*(r-l)/(x1-x0),Y=y=>b-(y-y0)*(b-top)/(y1-y0);
+  c.strokeStyle='#2a4659';c.fillStyle='#bbcfdf';c.textAlign='right';
+  for(let i=0;i<=4;i++){
+    const y=y0+i*(y1-y0)/4;c.beginPath();c.moveTo(l,Y(y));c.lineTo(r,Y(y));c.stroke();
+    const decimals=Math.max(0,Math.min(9,1-Math.floor(Math.log10((y1-y0)/4))));
+    c.fillText(String(+y.toFixed(decimals)),l-6,Y(y)+4,l-9);
+  }
+  for(let i=0;i<=dx;i++){
+    const x=x0+i*(x1-x0)/dx;c.beginPath();c.moveTo(X(x),top);c.lineTo(X(x),b);c.stroke();
+    c.textAlign=i===dx?'right':i?'center':'left';c.fillText(fmt(x,xdec),X(x),h-7,(r-l)/dx-4);
+  }
+  return {c,l,r,X,Y,x0,x1};
+}
+function cross(id,x){
+  $(id).style.setProperty('--x',`${x||0}px`);$(id).style.setProperty('--visible',x==null?'0':'1');
+}
+function lower(t,x){let a=0,b=t.length;while(a<b){const m=(a+b)>>>1;if(t[m]<x)a=m+1;else b=m}return a}
+function plot(){
+  if(!record||$('trace').hidden)return;
+  const all=record.series,ac=$('scale').value==='ac',z=+$('zoom').value;
+  const t0=all[0].t[0],span=Math.max(1,all.at(-1).t.at(-1)-t0),x0=t0+span*(1-1/z)*(+$('pan').value)/1000,x1=x0+span/z;
+  $('pan').disabled=z===1;
+  const val=(i,j)=>ac?(all[i].v[j]-summary[i].mean_V)*1e6:all[i].v[j];
+  let lo=Infinity,hi=-Infinity;
+  const ranges=all.map((s,i)=>{
+    const a=lower(s.t,x0),b=lower(s.t,x1+0.001);
+    if(shown[i])for(let j=a;j<b;j++){const v=val(i,j);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    return [a,b];
+  });
+  const empty=!Number.isFinite(lo);
+  if(empty){lo=-1;hi=1}
+  const pad=(hi-lo)*.08||(ac?1:0.000001);
+  const a=axes('wave',x0/1e6,x1/1e6,lo-pad,hi+pad,span/z<1e4?6:3),{c,X,Y}=a;
+  selection={...a,ranges};cross('timeCanvas');
+  text('axis',ac?tr('AC · mean removed / µV','交流分量 · 去均值 / µV'):tr('Pin voltage / V','引脚电压 / V'));
+  text('extent',`${fmt(span/z/1000,2)} ms`);
+  all.forEach((s,i)=>{
+    if(!shown[i])return;
+    const [start,end]=ranges[i];c.strokeStyle=c.fillStyle=light[i];c.lineWidth=1.4;c.beginPath();
+    // Preserve both extrema per pixel column, including narrow transients.
+    for(let j=start;j<end;){
+      const x=X(s.t[j]/1e6),first=Y(val(i,j));let min=first,max=first,last=first;j++;
+      while(j<end&&Math.floor(X(s.t[j]/1e6))===Math.floor(x)){
+        last=Y(val(i,j++));min=Math.min(min,last);max=Math.max(max,last);
+      }
+      c.lineTo(x,first);if(min!==max){c.lineTo(x,min);c.lineTo(x,max);c.lineTo(x,last)}
+      if(end-start<50)c.fillRect(x-1.5,first-1.5,3,3);
+    }
+    c.stroke();
+  });
+  text('cursor',empty?tr('No points here. Zoom out.','当前窗口无读数，请缩小。'):tr('Point or tap to inspect the nearest sample on each input.','移动指针或轻触查看各路最近的实际采样点。'));
+}
+$('wave').onpointerleave=()=>cross('timeCanvas');
+$('wave').onpointerdown=$('wave').onpointermove=e=>{
+  if(!record||!selection)return;
+  const {l,r,x0,x1,ranges}=selection,px=Math.max(l,Math.min(r,e.offsetX)),x=x0+(x1-x0)*(px-l)/(r-l);
+  cross('timeCanvas',px);
+  text('cursor',record.series.map((s,i)=>{
+    const [a,b]=ranges[i];if(!shown[i]||b<=a)return '';
+    let j=Math.max(a,Math.min(b-1,lower(s.t,x*1e6)));
+    if(j>a&&x*1e6-s.t[j-1]<s.t[j]-x*1e6)j--;
+    return `${s.name} ${s.t[j]} µs · ${s.v[j].toFixed(9)} V · ${tr('code','原码')} ${s.code[j]}`;
+  }).filter(Boolean).join('    '));
+};
+for(const id of ['pan','zoom','scale'])$(id).oninput=plot;
+window.addEventListener('resize',plot);
+function card(i,name,v,detail,extra,warn,interactive){
+  const el=document.createElement(interactive?'button':'div');el.className='card';el.style.setProperty('--ink',colors[i]);
+  for(const [tag,line] of [['b',name],['strong',v],['small',detail],['small',extra],['small',warn]])if(line){
+    const t=document.createElement(tag);t.textContent=line;if(line===warn)t.className='bad';el.appendChild(t);
+  }
+  if(interactive){
+    el.setAttribute('aria-pressed',String(shown[i]));
+    el.onclick=()=>{
+      if(shown[i]&&shown.filter(Boolean).length===1)return;
+      shown[i]=!shown[i];el.setAttribute('aria-pressed',String(shown[i]));plot();
+    };
+  }
+  $('cards').appendChild(el);
+}
+function renderRecord(){
+  const {r}=record;$('readout').hidden=false;$('cards').replaceChildren();
+  text('caption',`${r.meta.run_id} · ${r.n} ${tr('frames','帧')}${r.valid?'':tr(' · incomplete',' · 未完成')}`);
+  text('stamp',`#${r.id} · ${r.meta.sps} SPS · ${fmt(r.duration_us/1e6,4)} s`);
+  text('legend',tr('Full-record means. Select a channel card to hide or show its trace.','下方显示全段均值，点击卡片切换曲线。'));
+  summary.forEach((s,i)=>card(i,s.channel,fmt(s.mean_V,8)+' V',`${fmt(s.sample_Hz)} Sa/s · ${tr('Max gap','最大间隔')} ${s.max_gap_us} µs`,
+    `AC RMS ${fmt(s.ac_rms_V*1e6)} µV · ${tr('P–P','峰峰')} ${fmt(s.pp_V*1e6)} µV`,
+    s.near_rail?`${tr('Near rail','接近满量程')} ${s.near_rail} · ${tr('Clipped','削顶')} ${s.clipped}`:'',true));
+  $('trace').hidden=false;plot();
+  text('details',`${tr('Start','板端起点')} ${r.start_us} µs · ${r.boot} · CRC32 ${r.crc32.toString(16).padStart(8,'0')}`);
+  note(!r.valid?tr('Incomplete run. Inspect retained frames. ','采集提前结束，请检查已保留的帧。')+(r.error||''):
+    r.continuous_ok===false||r.resyncs>0?tr('Timing discontinuity. Check sample gaps.','时序存在间断，请核对最大间隔。'):
+    tr('CRC, record length and time order verified.','已核对原码校验值、长度和时间顺序。'),!r.valid||r.continuous_ok===false||r.resyncs>0);
+}
+function show(data,zoom='1'){
+  clearView();record=data;const {r,series}=data;summary=series.map(s=>DAQ.stats(s));shown=series.map(()=>true);
+  $('zoom').value=zoom;$('pan').value='0';renderRecord();
+  const base=`${r.boot}-${r.id}-${r.meta.run_id}`;
+  $('archive').disabled=false;$('archive').onclick=()=>download(base+'.daq',[DAQ.pack(data)]);
+  $('csv').disabled=false;$('csv').onclick=()=>download(base+'.csv',['\ufeff',...DAQ.csv(data)]);
+}
+/* CLIENT */
+</script></body></html>
